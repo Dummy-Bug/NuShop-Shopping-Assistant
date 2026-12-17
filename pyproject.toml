@@ -1,0 +1,22 @@
+[project]
+name = "shopping-assistant"
+version = "0.1.0"
+description = "NuShop's shopping assistant: finds products that meet every stated constraint, and answers help questions with citations"
+readme = "README.md"
+authors = [
+    { name = "Dummy-Bug" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "google-genai==3.11.1",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "pyyaml==6.0.5",
+]
+
+[project.scripts]
+shopping-assistant = "shopping_assistant:main"
+
+[build-system]
+requires = ["uv_build>=0.12.23,<0.13.0"]
+build-backend = "uv_build"
