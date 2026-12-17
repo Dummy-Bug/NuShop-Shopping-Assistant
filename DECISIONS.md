@@ -2,9 +2,9 @@
 
 ## Assumptions
 
-1. **A discount is the gap between `mrp` and `price`, as a share of `mrp`.** The brief doesn't define it. Where `mrp` is missing, or below the price, the discount is unknown.
+1. **"this" means the product on the shopper's screen.** A real app would send it with the message; the CLI has no screen, so I ask the shopper to describe it, with the size.
 
-2. **"this" means the product on the shopper's screen.** A real app would send it with the message; the CLI has no screen, so I ask the shopper to describe it, with the size.
+2. **"two shirts" means two of the same shirt.** The brief doesn't say. If the shopper meant two different shirts, I hide some that would do, but never show one they can't buy.
 
 ## How it works
 
@@ -12,7 +12,7 @@
 
 1. **LangGraph for the flow.** The model writes the understanding, code checks it, and `route` picks the next node. I'm familiar with it, and LangChain covers structured output and retrieval.
 
-2. **Reading options from `variants`, not from `option_types`.** `option_types` lists values that no variant has. product P-04230's `option_types` has color Navy and sizes XS to L, but its only Navy variant is an L, so "navy dress in S" would match a dress nobody can buy, which breaks the founder's first firm thing.
+2. **Reading options from `variants`, not from `option_types`.** `option_types` lists values that no variant has. Product P-04230's `option_types` has color Navy and sizes XS to L, but its only Navy variant is an L, so "navy dress in S" would match a dress nobody can buy, which breaks the founder's first firm thing.
 
 3. **Dropping `description` when loading.** Descriptions can't be trusted: 8 of them state a wrong price (P-04152's says Rs 700, its variants cost ₹1350), and some carry planted instructions (P-04131). Dropped at load, nothing later can show one or send it to the model.
 
@@ -20,13 +20,22 @@
 
 5. **When the shopper doesn't say which key, code finds it in the catalog.** For "trousers in 32", both `waist` and `inseam` hold 32, so I search both and label each list; guessing waist could show trousers that don't fit.
 
+6. **Results always come cheapest first, and SKU breaks a tie.** "cheapest trousers" then needs nothing from the model, and three trousers at ₹1350 always come in the same order.
+
 ## Trade-offs
+
+1. **For "affordable", the model writes the word `average`, not a number.** A tool could hand the model the average price, but it would be worked out before code checks the search, so before "in 32" is split into waist and inseam. Code works it out last, per search, at the cost of a word where values usually go, which the check allows only on `price`.
 
 ## Where it breaks
 
+1. **"Most expensive first" can't be asked for.** "your most premium shirts" still comes cheapest first.
+
 ## Next two weeks
+
+1. **Discount filters, such as "at least 30% off".** No dev query asks for one, and it needs a rule for products whose `mrp` is missing or below the price.
 
 ## AI tool use
 
-I designed the assistant and made every decision in this document, using Claude Code as my assistant: I had it check my options against the catalog, and write code to my decisions, which I reviewed file by file before keeping. 
+I designed the assistant and made every decision in this document, using Claude Code as my assistant: I had it check my options against the catalog, and write code to my decisions, which I reviewed file by file before keeping.
+
 One thing I rejected: it recommended reading a bare "32" on trousers as the waist. A shopper with waist 34 and inseam 32 would then be shown trousers that don't fit, so I search both readings and label each.

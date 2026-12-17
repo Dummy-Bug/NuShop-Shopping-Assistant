@@ -30,6 +30,11 @@ class Search(BaseModel):
         description="True when the shopper points at one particular product without describing it, "
         "such as this or it.",
     )
+    quantity: int = Field(
+        default=1,
+        ge=1,
+        description="How many of this item the shopper wants, when they say a number, such as two shirts.",
+    )
 
 
 class Understanding(BaseModel):
