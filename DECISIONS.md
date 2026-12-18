@@ -8,7 +8,24 @@
 
 3. **A section's link is built from its heading.** The articles carry no anchors, so I assumed the site makes them by lowercasing the heading and joining its words with hyphens: "Exchanging for a different size" becomes `#exchanging-for-a-different-size`. If the site does it differently, the link still opens the right article, at the top.
 
+4. **Showing a wrong item is worse than showing none.** A ₹1799 shirt shown for "under 1500" costs the shop a customer and a review; "nothing matches" costs one sale. So when code can't confirm a match it shows less, and when nothing matches it says so without loosening the search.
+
+5. **"In stock" means at least as many as the shopper asked for.** A plain search needs one left; "two shirts" needs two of the same variant.
+
 ## How it works
+
+```text
+message ─► read (model) ─► check (code) ─► wrong? read again, once
+                               │
+        ┌──────────────────────┼──────────────────────┐
+     product                  help                  neither
+  search (code): every     answer (model): picks    fixed text:
+  variant against every    one current section      what I can do
+  constraint               and writes the answer
+  reply (code): up to 3    citation (code) from
+  products, prices and     the file, or the fixed
+  stock from the record    admission
+```
 
 ## Why each part is built the way it is
 
@@ -36,13 +53,17 @@
 
 12. **The admission is fixed text.** When no section answers, the shopper reads "I don't have anything on this in our help pages, so I don't want to guess", with a link to the contact article named in `config.yaml`. A model-written admission is where a guess would slip in, and with no section there's nothing to check it against.
 
+13. **The eval works out each right answer in code.** Each test message comes with what it asks for, written by hand. The search's filter lists every variant that qualifies, and the eval compares that with what the reply shows. Each kind of mistake gets its own count, because a wrong item costs more than an empty reply.
+
+14. **The test messages are new and hard in known ways.** The prompts were never tuned on them. Four have no match but come close, in another size or above the budget. No qualifying item sits exactly at a price limit. One gives a bare "32", and one misspells "waist".
+
 ## Trade-offs
 
 1. **For "affordable", the model writes the word `average`, not a number.** A tool could hand the model the average price, but it would be worked out before code checks the search, so before "in 32" is split into waist and inseam. Code works it out last, per search, at the cost of a word where values usually go, which the check allows only on `price`.
 
 2. **A flat product is missed when its title uses a word no other product has.** 53 products have only a title, such as "Cotton Shirt - Beige - L", and code reads their colour and size from it using values other products already have. A shirt titled "Lavender" isn't found for "lavender shirt". A model would read it, but could also misread a title and show a wrong match.
 
-3. **For a number, code trusts a field only when the message names it.** Gemini 2.5 Flash reads "trousers in 32" as waist even when told not to, so code empties the field and searches both waist and inseam. The cost: "kamar 32" also gets an extra inseam list, though the model read it right. Trusting the model instead would show waist-only trousers to a shopper who meant inseam 32.
+3. **For a number, code trusts a field only when the message names it.** A smaller model reads "trousers in 32" as waist even when told not to, so code empties the field and searches both waist and inseam. The cost: "kamar 32" also gets an extra inseam list, though the model read it right. Trusting the model instead would show waist-only trousers to a shopper who meant inseam 32. It's the trade-off I'm least happy with: it causes the eval's only wrong item, "black trousers wesit 32".
 
 ## Where it breaks
 
@@ -50,15 +71,29 @@
 
 2. **Ops replaces an article but forgets to mark the old one.** Both count as current, and the answer may come from either. I'd watch for two current articles with the same title.
 
+3. **"under 1500" still shows a ₹1500 item.** The model can only write "at most"; a strict "under" needs a "less than" operator.
+
+4. **The eval can't catch a bug in the search's filter**, because it works out the right answer with that same filter.
+
+5. **Help answers are judged by the section they cite, not by their words.** An answer could cite the right section and still misquote it.
+
+6. **A slow model means a long wait.** The slowest model I ran took 17 minutes for the eval's 35 messages, and twice a call ran past its deadline, so the timeout is now 120 seconds.
+
 ## Next two weeks
 
 1. **Check that the section picked is about the topic the model named.** Asked "is pickup free if I return something", a smaller model named the topic, return pickup fee, then answered from the section on exchanges; a larger one didn't. Next, the model would also write what the section it picked covers, so the mismatch is in front of it before it answers. It comes first because it's a wrong answer, not a missing feature.
 
-2. **Discount filters, such as "at least 30% off".** No dev query asks for one, and it needs a rule for products whose `mrp` is missing or below the price.
+2. **A model per call, each with its own key.** Today one `CHAT_MODEL` does both jobs. `UNDERSTANDING_MODEL` would read every message, so it should be fast; `HELP_DESK_MODEL` would write the help answers, so it should be the most accurate. In my runs, the fastest provider answered a message in about 2 seconds, while the most accurate model averaged about 30 seconds. It comes second because it's mostly configuration, and the help desk could then use the most accurate model.
 
-3. **A model fallback for facts code can't read from a title.** Its answers are marked unconfirmed, so they're never shown as a full match.
+3. **Discount filters, such as "at least 30% off".** No dev query asks for one, and it needs a rule for products whose `mrp` is missing or below the price.
 
-4. **Retrieval in front of the help desk, once the help centre outgrows one prompt.** The sections are already documents with metadata, so this adds an embedding step and a top-k search, and the status rule becomes a metadata filter.
+4. **A model fallback for facts code can't read from a title.** Its answers are marked unconfirmed, so they're never shown as a full match.
+
+5. **Retrieval in front of the help desk, once the help center outgrows one prompt.** The sections are already documents with metadata, so this adds an embedding step and a top-k search, and the status rule becomes a metadata filter.
+
+## What I cut
+
+Follow-up turns, configurable persona and language, Docker, a web UI, measured latency and cost per message, and an LLM judge for the wording of help answers.
 
 ## AI tool use
 

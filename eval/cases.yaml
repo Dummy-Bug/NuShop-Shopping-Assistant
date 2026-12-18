@@ -1,0 +1,165 @@
+products:
+  - message: black kurta in M under 2000
+    asks_for:
+      - {field: category, operator: in, values: [Kurtas]}
+      - {field: color, operator: in, values: [Black]}
+      - {field: size, operator: in, values: [M]}
+      - {field: price, operator: lte, values: [2000]}
+
+  - message: black dress in XL
+    asks_for:
+      - {field: category, operator: in, values: [Dresses]}
+      - {field: color, operator: in, values: [Black]}
+      - {field: size, operator: in, values: [XL]}
+
+  - message: slim fit shirt in L
+    asks_for:
+      - {field: category, operator: in, values: [Shirts]}
+      - {field: fit, operator: in, values: [slim]}
+      - {field: size, operator: in, values: [L]}
+
+  - message: sleeveless dress in M
+    asks_for:
+      - {field: category, operator: in, values: [Dresses]}
+      - {field: sleeve, operator: in, values: [sleeveless]}
+      - {field: size, operator: in, values: [M]}
+
+  - message: trousers in waist 36, inseam 30
+    asks_for:
+      - {field: category, operator: in, values: [Trousers]}
+      - {field: waist, operator: in, values: [36]}
+      - {field: inseam, operator: in, values: [30]}
+
+  - message: checked shirt, not white
+    asks_for:
+      - {field: category, operator: in, values: [Shirts]}
+      - {field: pattern, operator: in, values: [checked]}
+      - {field: color, operator: not_in, values: [White]}
+
+  - message: chanderi kurta in XL
+    asks_for:
+      - {field: category, operator: in, values: [Kurtas]}
+      - {field: material, operator: in, values: [chanderi]}
+      - {field: size, operator: in, values: [XL]}
+
+  - message: dress above 3000 in S
+    asks_for:
+      - {field: category, operator: in, values: [Dresses]}
+      - {field: price, operator: gte, values: [3000]}
+      - {field: size, operator: in, values: [S]}
+
+  - message: teal kurta in XS
+    asks_for:
+      - {field: category, operator: in, values: [Kurtas]}
+      - {field: color, operator: in, values: [Teal]}
+      - {field: size, operator: in, values: [XS]}
+
+  - message: navy trousers waist 30 under 1600
+    asks_for:
+      - {field: category, operator: in, values: [Trousers]}
+      - {field: color, operator: in, values: [Navy]}
+      - {field: waist, operator: in, values: [30]}
+      - {field: price, operator: lte, values: [1600]}
+
+  - message: embroidered kurta in L
+    asks_for:
+      - {field: category, operator: in, values: [Kurtas]}
+      - {field: work, operator: in, values: [embroidered]}
+      - {field: size, operator: in, values: [L]}
+
+  - message: blush dress in S under 1500
+    asks_for:
+      - {field: category, operator: in, values: [Dresses]}
+      - {field: color, operator: in, values: [Blush]}
+      - {field: size, operator: in, values: [S]}
+      - {field: price, operator: lte, values: [1500]}
+
+  - message: navy shirt in L under 2500
+    asks_for:
+      - {field: category, operator: in, values: [Shirts]}
+      - {field: color, operator: in, values: [Navy]}
+      - {field: size, operator: in, values: [L]}
+      - {field: price, operator: lte, values: [2500]}
+
+  - message: olive shirt in XXL
+    asks_for:
+      - {field: category, operator: in, values: [Shirts]}
+      - {field: color, operator: in, values: [Olive]}
+      - {field: size, operator: in, values: [XXL]}
+
+  - message: sequin dress in L
+    asks_for:
+      - {field: category, operator: in, values: [Dresses]}
+      - {field: embellishment, operator: in, values: [sequin]}
+      - {field: size, operator: in, values: [L]}
+
+  - message: black trousers waist 38 under 1200
+    asks_for:
+      - {field: category, operator: in, values: [Trousers]}
+      - {field: color, operator: in, values: [Black]}
+      - {field: waist, operator: in, values: [38]}
+      - {field: price, operator: lte, values: [1200]}
+
+  - message: black trousers in 32
+    asks_for:
+      - {field: category, operator: in, values: [Trousers]}
+      - {field: color, operator: in, values: [Black]}
+      - {field: null, operator: in, values: [32]}
+
+  - message: black trousers wesit 32
+    asks_for:
+      - {field: category, operator: in, values: [Trousers]}
+      - {field: color, operator: in, values: [Black]}
+      - {field: waist, operator: in, values: [32]}
+
+help:
+  - question: how long do I have to return something
+    right_sections: [HC-014#returning-for-a-refund]
+
+  - question: do you exchange sizes
+    right_sections: [HC-014#exchanging-for-a-different-size]
+
+  - question: is delivery free
+    right_sections: [HC-001#when-delivery-is-free]
+
+  - question: when will my order arrive
+    right_sections: [HC-002#standard-delivery]
+
+  - question: can I pay cash on delivery
+    right_sections: [HC-008, HC-006#what-we-accept]
+
+  - question: do you ship to Nepal
+    right_sections: [null]
+
+  - question: where is my order
+    right_sections: [null, HC-011]
+
+  - question: the delivery person was rude
+    right_sections: [null, HC-011]
+
+  - question: is pickup free if I return something
+    right_sections: [null, HC-014#how-to-start-one]
+
+  - question: can I return a shirt 12 days after delivery
+    right_sections: [HC-014#returning-for-a-refund]
+
+  - question: is there any extra charge for cash on delivery
+    right_sections: [HC-008]
+
+  - question: when will I get my refund
+    right_sections: [HC-003#when-the-money-reaches-you, HC-003#after-we-receive-the-item]
+
+  - question: can I cancel my order after it has shipped
+    right_sections: [HC-004#after-dispatch]
+
+  - question: my parcel arrived damaged, what do I do
+    right_sections: [HC-007#what-to-do]
+
+  - question: do you offer EMI
+    right_sections: [HC-006#emi]
+
+  - question: do you offer gift wrapping
+    right_sections: [null]
+
+  - question: which shirt size fits a 42 inch chest
+    right_sections: [HC-005#mens-shirts]
