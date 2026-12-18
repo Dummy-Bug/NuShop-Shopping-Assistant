@@ -100,6 +100,18 @@ products:
       - {field: waist, operator: in, values: [38]}
       - {field: price, operator: lte, values: [1200]}
 
+  - message: black trousers in 32
+    asks_for:
+      - {field: category, operator: in, values: [Trousers]}
+      - {field: color, operator: in, values: [Black]}
+      - {field: null, operator: in, values: [32]}
+
+  - message: black trousers wesit 32
+    asks_for:
+      - {field: category, operator: in, values: [Trousers]}
+      - {field: color, operator: in, values: [Black]}
+      - {field: waist, operator: in, values: [32]}
+
 help:
   - question: how long do I have to return something
     right_sections: [HC-014#returning-for-a-refund]
