@@ -27,21 +27,22 @@ def read_article(path: Path) -> tuple[dict[str, object], str]:
     if len(parts) < 3:
         return {}, ""
     frontmatter: dict[str, object] = yaml.safe_load(parts[1])
-    return frontmatter, parts[2]
+    body = parts[2]
+    return frontmatter, body
 
 
 def split_by_heading(body: str) -> list[HeadingAndText]:
     sections: list[HeadingAndText] = []
-    heading: str | None = None
-    lines: list[str] = []
+    current_heading: str | None = None
+    current_lines: list[str] = []
     for line in body.splitlines():
         if line.startswith("## "):
-            add_section(sections, heading, lines)
-            heading = line.removeprefix("## ").strip()
-            lines = []
+            add_section(sections, current_heading, current_lines)
+            current_heading = line.removeprefix("## ").strip()
+            current_lines = []
         elif line.strip():
-            lines.append(line.strip())
-    add_section(sections, heading, lines)
+            current_lines.append(line.strip())
+    add_section(sections, current_heading, current_lines)
     return sections
 
 
@@ -76,5 +77,5 @@ def make_section(
 
 
 def anchor_from_heading(heading: str) -> str:
-    kept = re.sub(r"[^a-z0-9 -]", "", heading.lower())
-    return kept.replace(" ", "-")
+    without_punctuation = re.sub(r"[^a-z0-9 -]", "", heading.lower())
+    return without_punctuation.replace(" ", "-")
