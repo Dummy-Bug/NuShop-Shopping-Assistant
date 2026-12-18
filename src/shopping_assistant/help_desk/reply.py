@@ -7,9 +7,16 @@ NOTHING_FOUND = "I don't have anything on this in our help pages, so I don't wan
 
 
 def write_help_reply(help_answer: HelpAnswer, sections: list[Document], config: Config) -> str:
+    reply = write_answer_or_admission(help_answer, sections, config.support_article)
+    if config.show_reasoning:
+        reply = "Understood as: a help question · topic: " + help_answer.topic + "\n" + reply
+    return reply
+
+
+def write_answer_or_admission(help_answer: HelpAnswer, sections: list[Document], support_article: str) -> str:
     section = find_section(sections, help_answer.section_id)
     if section is None:
-        return write_admission(sections, config.support_article)
+        return write_admission(sections, support_article)
 
     answer = help_answer.answer
     if answer is None:

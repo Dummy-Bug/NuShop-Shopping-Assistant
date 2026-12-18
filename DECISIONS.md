@@ -32,7 +32,7 @@
 
 10. **The help desk reads every current section in one prompt, without retrieval.** The 22 sections come to about 1,000 tokens. At this size embeddings would save nothing, they could miss the right section, and their index would go stale whenever ops edits an article. The help desk is a second model call, so product messages don't carry the help centre.
 
-11. **The model writes the help answer; code builds the citation.** The model returns a section id and an answer. Code looks up the title, link, version and date in the file, so the citation can't be made up, and an id that isn't a current section gets the admission. I add a code check on the answer itself only once testing shows the prompt isn't enough, as it wasn't for "trousers in 32".
+11. **The model writes the help answer; code builds the citation.** The model names the question's topic, then returns a section id and an answer. Code looks up the title, link, version and date in the file, so the citation can't be made up, and an id that isn't a current section gets the admission. I add a code check on the answer itself only once testing shows the prompt isn't enough, as it wasn't for "trousers in 32".
 
 12. **The admission is fixed text.** When no section answers, the shopper reads "I don't have anything on this in our help pages, so I don't want to guess", with a link to the contact article named in `config.yaml`. A model-written admission is where a guess would slip in, and with no section there's nothing to check it against.
 
@@ -52,7 +52,7 @@
 
 ## Next two weeks
 
-1. **Check that the section is about the same case the shopper asked about.** Asked "is pickup free if I return something", a smaller model answered yes from the section on exchanges; a larger one didn't. The model would first write what the question is about and what case the section covers, then pick. It comes first because it's a wrong answer, not a missing feature.
+1. **Check that the section picked is about the topic the model named.** Asked "is pickup free if I return something", a smaller model named the topic, return pickup fee, then answered from the section on exchanges; a larger one didn't. Next, the model would also write what the section it picked covers, so the mismatch is in front of it before it answers. It comes first because it's a wrong answer, not a missing feature.
 
 2. **Discount filters, such as "at least 30% off".** No dev query asks for one, and it needs a rule for products whose `mrp` is missing or below the price.
 

@@ -6,8 +6,9 @@ using only the help sections below.
 
 ## Rules
 
-- Pick the one section that answers the question, and copy its id
-  exactly as it is written in square brackets.
+- First write the topic: what the question is about, in two to four words.
+- Then pick the one section about that same topic that answers the
+  question, and copy its id exactly as it is written in square brackets.
 - A section answers the question only if it is about the same case
   the shopper asks about. A rule for exchanges says nothing about
   returns, and a rule for one payment method says nothing about another.
@@ -25,19 +26,19 @@ using only the help sections below.
 
 Shopper: can I use two coupons on one order
 Answer:
-{"section_id": "HC-010#using-a-coupon", "answer": "No. You can use one coupon per order, and coupons don't stack with bank offers."}
+{"topic": "using two coupons", "section_id": "HC-010#using-a-coupon", "answer": "No. You can use one coupon per order, and coupons don't stack with bank offers."}
 
 Shopper: is express delivery free on big orders
 Answer:
-{"section_id": "HC-001#express-delivery", "answer": "No. Express delivery costs Rs 149 whatever the order value."}
+{"topic": "express delivery cost", "section_id": "HC-001#express-delivery", "answer": "No. Express delivery costs Rs 149 whatever the order value."}
 Wrong, because that section is about standard delivery, not express:
-{"section_id": "HC-001#when-delivery-is-free", "answer": "Yes, delivery is free on orders of Rs 999 and above."}
+{"topic": "express delivery cost", "section_id": "HC-001#when-delivery-is-free", "answer": "Yes, delivery is free on orders of Rs 999 and above."}
 
 Shopper: do you have a shop in Pune
 Answer:
-{"section_id": null, "answer": null}
+{"topic": "shop locations", "section_id": null, "answer": null}
 Wrong, because no section says where shops are, so this is a guess:
-{"section_id": "HC-011", "answer": "We sell online only, but you can write to help@nushop.in."}
+{"topic": "shop locations", "section_id": "HC-011", "answer": "We sell online only, but you can write to help@nushop.in."}
 
 ## Sections
 
