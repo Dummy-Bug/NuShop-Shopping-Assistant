@@ -83,7 +83,7 @@ message ─► read (model) ─► check (code) ─► wrong? read again, once
 
 1. **Check that the section picked is about the topic the model named.** Asked "is pickup free if I return something", a smaller model named the topic, return pickup fee, then answered from the section on exchanges; a larger one didn't. Next, the model would also write what the section it picked covers, so the mismatch is in front of it before it answers. It comes first because it's a wrong answer, not a missing feature.
 
-2. **A model per call, each with its own key.** Today one `CHAT_MODEL` does both jobs. `UNDERSTANDING_MODEL` would read every message, so it should be fast; `HELP_DESK_MODEL` would write the help answers, so it should be the most accurate. In my runs, a fast provider answered a message in about 2 seconds, while the model that got the pickup question right averaged about 30. It comes second because it's mostly configuration, and the help desk could then use that more accurate model.
+2. **A model per call, each with its own key.** Today one `CHAT_MODEL` does both jobs. `UNDERSTANDING_MODEL` would read every message, so it should be fast; `HELP_DESK_MODEL` would write the help answers, so it should be the most accurate. In my runs, the fastest provider answered a message in about 2 seconds, while the most accurate model averaged about 30 seconds. It comes second because it's mostly configuration, and the help desk could then use the most accurate model.
 
 3. **Discount filters, such as "at least 30% off".** No dev query asks for one, and it needs a rule for products whose `mrp` is missing or below the price.
 

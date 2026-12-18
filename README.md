@@ -70,7 +70,7 @@ Times are for a whole run on free tiers, with 2 seconds between messages.
 ## The numbers I'm not happy with
 
 1. **Wrong item shown: "black trousers wesit 32".** The model reads the waist correctly, but code trusts a field only when the message spells its name, so the typo also gets an inseam list. The shopper sees trousers that may not fit.
-2. **Made-up answer: "is pickup free if I return something"** on `gemini-2.5-flash`. It cites the exchanges section, the only one that says pickup is free. No section says so for returns, so the right reply is "nothing found". `gemini-3.8-flash` gets it right.
+2. **Made-up answer: "is pickup free if I return something"** on `gemini-2.5-flash`. It cites the exchanges section, the only one that says pickup is free. No section says so for returns, so the right reply is "nothing found". `gemini-3.8-flash` and `groq:openai/gpt-oss-120b` get it right.
 3. **No answer: "which shirt size fits a 42 inch chest"** on `groq:openai/gpt-oss-120b`. The read step sent it to "neither" instead of the help desk, so the size guide never got a chance to answer.
 
 ## What the eval doesn't measure
@@ -78,4 +78,4 @@ Times are for a whole run on free tiers, with 2 seconds between messages.
 - **Whether a help answer's words match its section.** It checks which section is cited, not what the answer says about it.
 - **The search's own filter.** The right answer is worked out with the same filter, so a bug in it would go unseen. The eval measures how the message is read, not the filter.
 - **Vague or mixed-language messages**, such as "something for a wedding" or "500ml doodh chahiye", follow-up turns, and which items come first.
-- **Much at all, statistically.** It has 35 hand-written rows, so each mistake moves a count by one.
+- **Small differences between models.** With 35 handwritten rows, one mistake moves a count by one, so a gap of one between two models means little.
