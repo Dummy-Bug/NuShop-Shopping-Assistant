@@ -6,6 +6,8 @@
 
 2. **"two shirts" means two of the same shirt.** The brief doesn't say. If the shopper meant two different shirts, I hide some that would do, but never show one they can't buy.
 
+3. **A section's link is built from its heading.** The articles carry no anchors, so I assumed the site makes them by lowercasing the heading and joining its words with hyphens: "Exchanging for a different size" becomes `#exchanging-for-a-different-size`. If the site does it differently, the link still opens the right article, at the top.
+
 ## How it works
 
 ## Why each part is built the way it is
@@ -24,7 +26,15 @@
 
 7. **Flat products get their missing facts from the title, read by code.** Code finds the catalog's own colours, sizes, categories and materials anywhere in the title, and a waist written as W34.
 
-8. **Code writes the reply, not the model.** Prices and stock are copied from the record, so nothing in the reply can be invented. The cost is one plain voice, in English only.
+8. **Code writes the product reply, not the model.** Prices and stock are copied from the record, so nothing in the reply can be invented. The cost is one plain voice, in English only.
+
+9. **Only articles marked `status: current` are used.** HC-009 promises returns within 14 days, and HC-014 replaced it with 10. Code reads the status on every run and drops the rest before the model sees them, so ops can add or retire an article without a code change. It keeps `current` instead of dropping `superseded`, so a status nobody planned for stays out too.
+
+10. **The help desk reads every current section in one prompt, without retrieval.** The 22 sections come to about 1,000 tokens. At this size embeddings would save nothing, they could miss the right section, and their index would go stale whenever ops edits an article. The help desk is a second model call, so product messages don't carry the help centre.
+
+11. **The model writes the help answer; code builds the citation.** The model names the question's topic, then returns a section id and an answer. Code looks up the title, link, version and date in the file, so the citation can't be made up, and an id that isn't a current section gets the admission. I add a code check on the answer itself only once testing shows the prompt isn't enough, as it wasn't for "trousers in 32".
+
+12. **The admission is fixed text.** When no section answers, the shopper reads "I don't have anything on this in our help pages, so I don't want to guess", with a link to the contact article named in `config.yaml`. A model-written admission is where a guess would slip in, and with no section there's nothing to check it against.
 
 ## Trade-offs
 
@@ -38,11 +48,17 @@
 
 1. **"Most expensive first" can't be asked for.** "your most premium shirts" still comes cheapest first.
 
+2. **Ops replaces an article but forgets to mark the old one.** Both count as current, and the answer may come from either. I'd watch for two current articles with the same title.
+
 ## Next two weeks
 
-1. **Discount filters, such as "at least 30% off".** No dev query asks for one, and it needs a rule for products whose `mrp` is missing or below the price.
+1. **Check that the section picked is about the topic the model named.** Asked "is pickup free if I return something", a smaller model named the topic, return pickup fee, then answered from the section on exchanges; a larger one didn't. Next, the model would also write what the section it picked covers, so the mismatch is in front of it before it answers. It comes first because it's a wrong answer, not a missing feature.
 
-2. **A model fallback for facts code can't read from a title.** Its answers are marked unconfirmed, so they're never shown as a full match.
+2. **Discount filters, such as "at least 30% off".** No dev query asks for one, and it needs a rule for products whose `mrp` is missing or below the price.
+
+3. **A model fallback for facts code can't read from a title.** Its answers are marked unconfirmed, so they're never shown as a full match.
+
+4. **Retrieval in front of the help desk, once the help centre outgrows one prompt.** The sections are already documents with metadata, so this adds an embedding step and a top-k search, and the status rule becomes a metadata filter.
 
 ## AI tool use
 

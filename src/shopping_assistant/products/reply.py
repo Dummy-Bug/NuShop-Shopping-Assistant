@@ -5,13 +5,10 @@ from shopping_assistant.understanding.schema import Constraint, Search, Understa
 
 WHAT_I_CAN_DO = "I can help you find clothes from NuShop, or answer questions about orders, delivery, returns and payments."
 ASK_WHICH_PRODUCT = "Which product do you mean? Describe it, such as a navy linen shirt, with the size you want."
-HELP_NOT_READY = "I can't answer questions about orders and policies yet."
 NOT_UNDERSTOOD = "I couldn't understand this part of your message, so I didn't search for it:"
 
 
 def write_reply(understanding: Understanding, not_understood: list[Search], products: list[Product], config: Config) -> str:
-    if understanding.route == "help":
-        return HELP_NOT_READY
     if understanding.route == "neither" or not understanding.searches:
         return WHAT_I_CAN_DO
 
