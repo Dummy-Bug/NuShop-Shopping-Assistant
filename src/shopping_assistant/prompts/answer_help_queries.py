@@ -21,6 +21,24 @@ using only the help sections below.
 - Never add anything the section doesn't say.
 - Copy every number exactly as the section writes it.
 
+## Examples
+
+Shopper: can I use two coupons on one order
+Answer:
+{"section_id": "HC-010#using-a-coupon", "answer": "No. You can use one coupon per order, and coupons don't stack with bank offers."}
+
+Shopper: is express delivery free on big orders
+Answer:
+{"section_id": "HC-001#express-delivery", "answer": "No. Express delivery costs Rs 149 whatever the order value."}
+Wrong, because that section is about standard delivery, not express:
+{"section_id": "HC-001#when-delivery-is-free", "answer": "Yes, delivery is free on orders of Rs 999 and above."}
+
+Shopper: do you have a shop in Pune
+Answer:
+{"section_id": null, "answer": null}
+Wrong, because no section says where shops are, so this is a guess:
+{"section_id": "HC-011", "answer": "We sell online only, but you can write to help@nushop.in."}
+
 ## Sections
 
 {sections}

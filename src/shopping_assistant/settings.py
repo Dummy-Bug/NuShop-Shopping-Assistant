@@ -17,6 +17,7 @@ class Settings(BaseSettings):
 class Config(BaseModel):
     max_results: int
     show_reasoning: bool
+    support_article: str
 
 
 def load_config() -> Config:
