@@ -1,4 +1,4 @@
-from shopping_assistant.products.catalog import Product, field_values
+from shopping_assistant.products.catalog import Product, field_values, singular
 from shopping_assistant.understanding.schema import Constraint, Search
 
 
@@ -14,6 +14,16 @@ def fields_by_category(products: list[Product]) -> dict[str, list[str]]:
         fields.append("price")
         fields_of_category[str(category)] = fields
     return fields_of_category
+
+
+def clear_fields_not_named(search: Search, message: str) -> None:
+    for constraint in search.constraints:
+        if constraint.field is None or constraint.field == "price":
+            continue
+        if not constraint.values or not isinstance(constraint.values[0], int):
+            continue
+        if singular(constraint.field) not in message.lower():
+            constraint.field = None
 
 
 def find_mistakes(search: Search, fields_of_category: dict[str, list[str]]) -> list[str]:

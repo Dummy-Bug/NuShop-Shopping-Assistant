@@ -32,6 +32,8 @@
 
 2. **A flat product is missed when its title uses a word no other product has.** 53 products have only a title, such as "Cotton Shirt - Beige - L", and code reads their colour and size from it using values other products already have. A shirt titled "Lavender" isn't found for "lavender shirt". A model would read it, but could also misread a title and show a wrong match.
 
+3. **For a number, code trusts a field only when the message names it.** Gemini 2.5 Flash reads "trousers in 32" as waist even when told not to, so code empties the field and searches both waist and inseam. The cost: "kamar 32" also gets an extra inseam list, though the model read it right. Trusting the model instead would show waist-only trousers to a shopper who meant inseam 32.
+
 ## Where it breaks
 
 1. **"Most expensive first" can't be asked for.** "your most premium shirts" still comes cheapest first.

@@ -8,7 +8,7 @@ from shopping_assistant.products.catalog import Product
 from shopping_assistant.products.reply import write_reply
 from shopping_assistant.settings import Config, Settings
 from shopping_assistant.understanding.schema import Search, Understanding
-from shopping_assistant.understanding.validate import fields_by_category, find_mistakes
+from shopping_assistant.understanding.validate import clear_fields_not_named, fields_by_category, find_mistakes
 
 
 class State(TypedDict, total=False):
@@ -59,6 +59,7 @@ def build_graph(
         mistakes: list[str] = []
         not_understood: list[Search] = []
         for search in state["understanding"].searches:
+            clear_fields_not_named(search, state["message"])
             search_mistakes = find_mistakes(search, fields_of_category)
             if search_mistakes:
                 mistakes.extend(search_mistakes)
