@@ -3,7 +3,9 @@ from pathlib import Path
 
 from pydantic import BaseModel, TypeAdapter
 
-CATALOG_PATH = Path(__file__).resolve().parents[2] / "data" / "catalog.json"
+from shopping_assistant.settings import PROJECT_ROOT
+
+CATALOG_PATH = PROJECT_ROOT / "data" / "catalog.json"
 FIELDS_READ_FROM_TITLE = ["color", "size", "material", "waist", "inseam"]
 PREFIX_IN_TITLE = {"waist": "w", "inseam": "l"}
 

@@ -1,7 +1,7 @@
-from shopping_assistant.catalog import FieldValue, Product, Variant, singular
-from shopping_assistant.search import ProductMatch, SearchResult, run_search
+from shopping_assistant.products.catalog import FieldValue, Product, Variant, singular
+from shopping_assistant.products.search import ProductMatch, SearchResult, run_search
 from shopping_assistant.settings import Config
-from shopping_assistant.understanding import Constraint, Search, Understanding
+from shopping_assistant.understanding.understanding import Constraint, Search, Understanding
 
 WHAT_I_CAN_DO = "I can help you find clothes from NuShop, or answer questions about orders, delivery, returns and payments."
 ASK_WHICH_PRODUCT = "Which product do you mean? Describe it, such as a navy linen shirt, with the size you want."

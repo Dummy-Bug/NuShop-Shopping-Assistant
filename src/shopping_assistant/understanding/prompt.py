@@ -1,4 +1,4 @@
-from shopping_assistant.catalog import FieldValue, Product, field_values
+from shopping_assistant.products.catalog import FieldValue, Product, field_values
 
 PROMPT = """\
 You read one message from a shopper at NuShop, a clothing store,
@@ -15,7 +15,10 @@ and write down what they asked for.
 - Name the item's category as category in, with one of the categories below.
   Leave it out if the shopper didn't say.
 - If the shopper gives a value without saying which key it belongs to,
-  such as "in 36", leave field empty.
+  such as "in 36", leave field empty, even when one key seems likely.
+  Code tries every key that holds the value.
+- Words about order, such as cheapest, add no constraint:
+  results always come cheapest first.
 - Prices are in rupees: "under 2k" is price lte 2000.
 
 ## Keys and values, by category
@@ -117,8 +120,20 @@ Answer:
     }
   ]
 }
+Wrong, because the shopper didn't say waist:
+{
+  "route": "product",
+  "searches": [
+    {
+      "constraints": [
+        {"field": "category", "operator": "in", "values": ["Trousers"]},
+        {"field": "waist", "operator": "in", "values": [36]}
+      ]
+    }
+  ]
+}
 
-Shopper: a dark red kurta
+Shopper: the cheapest dark red kurta
 Answer:
 {
   "route": "product",
@@ -127,6 +142,19 @@ Answer:
       "constraints": [
         {"field": "category", "operator": "in", "values": ["Kurtas"]},
         {"field": "color", "operator": "in", "values": ["Maroon"]}
+      ]
+    }
+  ]
+}
+Wrong, because cheapest is the order results come in, not a price limit:
+{
+  "route": "product",
+  "searches": [
+    {
+      "constraints": [
+        {"field": "category", "operator": "in", "values": ["Kurtas"]},
+        {"field": "color", "operator": "in", "values": ["Maroon"]},
+        {"field": "price", "operator": "lte", "values": ["average"]}
       ]
     }
   ]

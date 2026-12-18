@@ -24,6 +24,8 @@
 
 7. **Flat products get their missing facts from the title, read by code.** Code finds the catalog's own colours, sizes, categories and materials anywhere in the title, and a waist written as W34.
 
+8. **Code writes the reply, not the model.** Prices and stock are copied from the record, so nothing in the reply can be invented. The cost is one plain voice, in English only.
+
 ## Trade-offs
 
 1. **For "affordable", the model writes the word `average`, not a number.** A tool could hand the model the average price, but it would be worked out before code checks the search, so before "in 32" is split into waist and inseam. Code works it out last, per search, at the cost of a word where values usually go, which the check allows only on `price`.

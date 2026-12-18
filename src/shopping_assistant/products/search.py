@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 
-from shopping_assistant.catalog import FieldValue, Product, Variant, field_values
-from shopping_assistant.understanding import Constraint, Search
+from shopping_assistant.products.catalog import FieldValue, Product, Variant, field_values
+from shopping_assistant.understanding.understanding import Constraint, Search
 
 
 class ProductMatch(BaseModel):
