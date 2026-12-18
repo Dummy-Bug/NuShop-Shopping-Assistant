@@ -19,7 +19,6 @@ dependencies = [
 
 [project.scripts]
 shopping-assistant = "shopping_assistant.cli:main"
-shopping-assistant-eval = "shopping_assistant.eval.run:main"
 
 [build-system]
 requires = ["uv_build>=0.12.23,<0.13.0"]
@@ -33,7 +32,7 @@ dev = [
 
 [tool.mypy]
 strict = true
-files = ["src"]
+files = ["src", "eval"]
 plugins = ["pydantic.mypy"]
 
 [tool.pydantic-mypy]

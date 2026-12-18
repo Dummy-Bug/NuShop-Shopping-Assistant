@@ -200,3 +200,7 @@ def print_counts(title: str, counts: dict[str, int]) -> None:
     print(f"{title}: {sum(counts.values())} messages")
     for name, count in counts.items():
         print(f"  {name:<40}{count:>3}")
+
+
+if __name__ == "__main__":
+    main()

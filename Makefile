@@ -1,2 +1,3 @@
+.PHONY: eval
 eval:
-	uv run shopping-assistant-eval
+	uv run python eval/run.py
