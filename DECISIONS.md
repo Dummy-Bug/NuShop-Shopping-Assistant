@@ -48,6 +48,8 @@
 
 1. **"Most expensive first" can't be asked for.** "your most premium shirts" still comes cheapest first.
 
+2. **Ops replaces an article but forgets to mark the old one.** Both count as current, and the answer may come from either. I'd watch for two current articles with the same title.
+
 ## Next two weeks
 
 1. **Check that the section is about the same case the shopper asked about.** Asked "is pickup free if I return something", a smaller model answered yes from the section on exchanges; a larger one didn't. The model would first write what the question is about and what case the section covers, then pick. It comes first because it's a wrong answer, not a missing feature.
@@ -55,6 +57,8 @@
 2. **Discount filters, such as "at least 30% off".** No dev query asks for one, and it needs a rule for products whose `mrp` is missing or below the price.
 
 3. **A model fallback for facts code can't read from a title.** Its answers are marked unconfirmed, so they're never shown as a full match.
+
+4. **Retrieval in front of the help desk, once the help centre outgrows one prompt.** The sections are already documents with metadata, so this adds an embedding step and a top-k search, and the status rule becomes a metadata filter.
 
 ## AI tool use
 

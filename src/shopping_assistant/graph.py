@@ -1,9 +1,12 @@
 from typing import TypedDict
 
 from langchain.chat_models import BaseChatModel, init_chat_model
+from langchain_core.documents import Document
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
+from shopping_assistant.help_desk.reply import write_help_reply
+from shopping_assistant.help_desk.schema import HelpAnswer
 from shopping_assistant.products.catalog import Product
 from shopping_assistant.products.reply import write_reply
 from shopping_assistant.settings import Config, Settings
@@ -17,6 +20,7 @@ class State(TypedDict, total=False):
     mistakes: list[str]
     not_understood: list[Search]
     retried: bool
+    help_answer: HelpAnswer
     reply: str
 
 
@@ -34,9 +38,15 @@ def build_chat_model(settings: Settings) -> BaseChatModel:
 
 
 def build_graph(
-    chat_model: BaseChatModel, prompt: str, products: list[Product], config: Config
+    chat_model: BaseChatModel,
+    prompt: str,
+    products: list[Product],
+    help_prompt: str,
+    sections: list[Document],
+    config: Config,
 ) -> CompiledStateGraph[State, None, State, State]:
     model = chat_model.with_structured_output(Understanding)
+    help_model = chat_model.with_structured_output(HelpAnswer)
     fields_of_category = fields_by_category(products)
 
     async def read(state: State) -> State:
@@ -69,19 +79,34 @@ def build_graph(
     def read_again_or_answer(state: State) -> str:
         if state["mistakes"] and not state["retried"]:
             return "read"
+        if state["understanding"].route == "help":
+            return "answer_help"
         return "answer"
 
     async def answer(state: State) -> State:
         return {"reply": write_reply(state["understanding"], state["not_understood"], products, config)}
 
+    async def answer_help(state: State) -> State:
+        messages = [("system", help_prompt), ("human", state["message"])]
+        try:
+            help_answer = await help_model.ainvoke(messages)
+        except Exception as error:
+            raise ModelError(f"{type(error).__name__}: {error}") from error
+
+        if not isinstance(help_answer, HelpAnswer):
+            raise TypeError(f"The model did not return a HelpAnswer: {help_answer!r}")
+        return {"help_answer": help_answer, "reply": write_help_reply(help_answer, sections, config)}
+
     builder = StateGraph(State)
     builder.add_node("read", read)
     builder.add_node("validate", validate)
     builder.add_node("answer", answer)
+    builder.add_node("answer_help", answer_help)
     builder.add_edge(START, "read")
     builder.add_edge("read", "validate")
-    builder.add_conditional_edges("validate", read_again_or_answer, ["read", "answer"])
+    builder.add_conditional_edges("validate", read_again_or_answer, ["read", "answer", "answer_help"])
     builder.add_edge("answer", END)
+    builder.add_edge("answer_help", END)
     return builder.compile()
 
 
