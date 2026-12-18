@@ -177,7 +177,11 @@ def build_prompt(products: list[Product]) -> str:
 
     blocks: list[str] = []
     for category in categories:
-        in_category = [product for product in products if product.category == category]
+        in_category: list[Product] = []
+        for product in products:
+            if product.category == category:
+                in_category.append(product)
+
         lines = [category]
         for name, values in field_values(in_category).items():
             if name == "category":
@@ -191,8 +195,22 @@ def build_prompt(products: list[Product]) -> str:
 def describe_values(name: str, values: list[FieldValue]) -> str:
     if name == "size":
         return "a letter size, such as M"
-    if all(isinstance(value, bool) for value in values):
+    if all_true_or_false(values):
         return "true or false"
-    if all(isinstance(value, int) for value in values):
+    if all_numbers(values):
         return "a number"
     return ", ".join(str(value) for value in values)
+
+
+def all_true_or_false(values: list[FieldValue]) -> bool:
+    for value in values:
+        if not isinstance(value, bool):
+            return False
+    return True
+
+
+def all_numbers(values: list[FieldValue]) -> bool:
+    for value in values:
+        if not isinstance(value, int):
+            return False
+    return True

@@ -16,15 +16,19 @@
 
 3. **Dropping `description` when loading.** Descriptions can't be trusted: 8 of them state a wrong price (P-04152's says Rs 700, its variants cost ₹1350), and some carry planted instructions (P-04131). Dropped at load, nothing later can show one or send it to the model.
 
-4. **Asking the model again when a constraint fails the check.** Kurtas keep "embroidered" under `work`, dresses under `embellishment`. If the model writes `embellishment` for a kurta, code sends it back once with the keys kurtas have; if it's still wrong, the constraint is shown as one I can't check. A search with two categories is sent back too: "navy shirt and white trousers" merged into one search would also show white shirts.
+4. **Asking the model again when a constraint fails the check.** Kurtas keep "embroidered" under `work`, dresses under `embellishment`. If the model writes `embellishment` for a kurta, code sends it back once with the keys kurtas have; if it's still wrong, I don't run that search, and the reply says which part I couldn't understand. A search with two categories is sent back too: "navy shirt and white trousers" merged into one search would also show white shirts.
 
 5. **When the shopper doesn't say which key, code finds it in the catalog.** For "trousers in 32", both `waist` and `inseam` hold 32, so I search both and label each list; guessing waist could show trousers that don't fit.
 
 6. **Results always come cheapest first, and SKU breaks a tie.** "cheapest trousers" then needs nothing from the model, and three trousers at ₹1350 always come in the same order.
 
+7. **Flat products get their missing facts from the title, read by code.** Code finds the catalog's own colours, sizes, categories and materials anywhere in the title, and a waist written as W34.
+
 ## Trade-offs
 
 1. **For "affordable", the model writes the word `average`, not a number.** A tool could hand the model the average price, but it would be worked out before code checks the search, so before "in 32" is split into waist and inseam. Code works it out last, per search, at the cost of a word where values usually go, which the check allows only on `price`.
+
+2. **A flat product is missed when its title uses a word no other product has.** 53 products have only a title, such as "Cotton Shirt - Beige - L", and code reads their colour and size from it using values other products already have. A shirt titled "Lavender" isn't found for "lavender shirt". A model would read it, but could also misread a title and show a wrong match.
 
 ## Where it breaks
 
@@ -33,6 +37,8 @@
 ## Next two weeks
 
 1. **Discount filters, such as "at least 30% off".** No dev query asks for one, and it needs a rule for products whose `mrp` is missing or below the price.
+
+2. **A model fallback for facts code can't read from a title.** Its answers are marked unconfirmed, so they're never shown as a full match.
 
 ## AI tool use
 
