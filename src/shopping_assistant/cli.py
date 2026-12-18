@@ -3,8 +3,8 @@ import sys
 
 from shopping_assistant.graph import ModelError, build_chat_model, build_graph
 from shopping_assistant.products.catalog import load_catalog
+from shopping_assistant.prompts.read_user_query import build_prompt
 from shopping_assistant.settings import Settings, load_config
-from shopping_assistant.understanding.prompt import build_prompt
 
 
 def main() -> None:

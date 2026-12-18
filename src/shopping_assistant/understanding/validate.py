@@ -1,5 +1,5 @@
 from shopping_assistant.products.catalog import Product, field_values
-from shopping_assistant.understanding.understanding import Constraint, Search
+from shopping_assistant.understanding.schema import Constraint, Search
 
 
 def fields_by_category(products: list[Product]) -> dict[str, list[str]]:

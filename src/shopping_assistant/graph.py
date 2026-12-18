@@ -7,8 +7,8 @@ from langgraph.graph.state import CompiledStateGraph
 from shopping_assistant.products.catalog import Product
 from shopping_assistant.products.reply import write_reply
 from shopping_assistant.settings import Config, Settings
-from shopping_assistant.understanding.check import fields_by_category, find_mistakes
-from shopping_assistant.understanding.understanding import Search, Understanding
+from shopping_assistant.understanding.schema import Search, Understanding
+from shopping_assistant.understanding.validate import fields_by_category, find_mistakes
 
 
 class State(TypedDict, total=False):
@@ -55,7 +55,7 @@ def build_graph(
             raise TypeError(f"The model did not return an Understanding: {understanding!r}")
         return {"understanding": understanding, "retried": len(mistakes) > 0}
 
-    async def check(state: State) -> State:
+    async def validate(state: State) -> State:
         mistakes: list[str] = []
         not_understood: list[Search] = []
         for search in state["understanding"].searches:
@@ -75,11 +75,11 @@ def build_graph(
 
     builder = StateGraph(State)
     builder.add_node("read", read)
-    builder.add_node("check", check)
+    builder.add_node("validate", validate)
     builder.add_node("answer", answer)
     builder.add_edge(START, "read")
-    builder.add_edge("read", "check")
-    builder.add_conditional_edges("check", read_again_or_answer, ["read", "answer"])
+    builder.add_edge("read", "validate")
+    builder.add_conditional_edges("validate", read_again_or_answer, ["read", "answer"])
     builder.add_edge("answer", END)
     return builder.compile()
 
