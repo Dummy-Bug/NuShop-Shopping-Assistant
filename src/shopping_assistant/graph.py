@@ -32,7 +32,7 @@ def build_chat_model(settings: Settings) -> BaseChatModel:
     return init_chat_model(
         settings.chat_model,
         api_key=settings.chat_api_key,
-        timeout=30,
+        timeout=120,
         max_retries=2,
     )
 
@@ -45,8 +45,8 @@ def build_graph(
     sections: list[Document],
     config: Config,
 ) -> CompiledStateGraph[State, None, State, State]:
-    model = chat_model.with_structured_output(Understanding)
-    help_model = chat_model.with_structured_output(HelpAnswer)
+    model = chat_model.with_structured_output(Understanding, method="json_schema")
+    help_model = chat_model.with_structured_output(HelpAnswer, method="json_schema")
     fields_of_category = fields_by_category(products)
 
     async def read(state: State) -> State:

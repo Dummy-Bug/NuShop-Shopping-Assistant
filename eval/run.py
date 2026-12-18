@@ -7,7 +7,7 @@ from langchain_core.documents import Document
 from langgraph.graph.state import CompiledStateGraph
 from pydantic import BaseModel
 
-from shopping_assistant.graph import State, build_chat_model, build_graph
+from shopping_assistant.graph import ModelError, State, build_chat_model, build_graph
 from shopping_assistant.help_desk.articles import load_sections
 from shopping_assistant.help_desk.reply import find_section
 from shopping_assistant.products.catalog import Product, load_catalog
@@ -26,6 +26,7 @@ WRONG_ITEM = "wrong item shown"
 NOTHING_SHOWN = "showed nothing, though some qualify"
 MADE_UP = "made-up answer"
 NO_ANSWER = "no answer, though a section covers it"
+MODEL_ERROR = "model error, not judged"
 
 Graph = CompiledStateGraph[State, None, State, State]
 
@@ -81,9 +82,13 @@ def load_cases() -> Cases:
 async def run_product_cases(
     graph: Graph, cases: list[ProductCase], products: list[Product], max_results: int
 ) -> dict[str, int]:
-    counts = {RIGHT: 0, WRONG_ITEM: 0, NOTHING_SHOWN: 0}
+    counts = {RIGHT: 0, WRONG_ITEM: 0, NOTHING_SHOWN: 0, MODEL_ERROR: 0}
     for case in cases:
         state = await ask(graph, case.message)
+        if state is None:
+            counts[MODEL_ERROR] += 1
+            continue
+
         outcome = judge_product_reply(case, state, products, max_results)
         counts[outcome] += 1
         print_outcome(outcome, case.message, describe_product_reply(state))
@@ -91,9 +96,13 @@ async def run_product_cases(
 
 
 async def run_help_cases(graph: Graph, cases: list[HelpCase], sections: list[Document]) -> dict[str, int]:
-    counts = {RIGHT: 0, MADE_UP: 0, NO_ANSWER: 0}
+    counts = {RIGHT: 0, MADE_UP: 0, NO_ANSWER: 0, MODEL_ERROR: 0}
     for case in cases:
         state = await ask(graph, case.question)
+        if state is None:
+            counts[MODEL_ERROR] += 1
+            continue
+
         cited = find_cited_section(state, sections)
         outcome = judge_help_reply(case, cited)
         counts[outcome] += 1
@@ -101,9 +110,13 @@ async def run_help_cases(graph: Graph, cases: list[HelpCase], sections: list[Doc
     return counts
 
 
-async def ask(graph: Graph, message: str) -> State:
+async def ask(graph: Graph, message: str) -> State | None:
     await asyncio.sleep(SECONDS_BETWEEN_MESSAGES)
-    return cast(State, await graph.ainvoke({"message": message}))
+    try:
+        return cast(State, await graph.ainvoke({"message": message}))
+    except ModelError as error:
+        print_outcome(MODEL_ERROR, message, str(error))
+        return None
 
 
 def judge_product_reply(case: ProductCase, state: State, products: list[Product], max_results: int) -> str:
