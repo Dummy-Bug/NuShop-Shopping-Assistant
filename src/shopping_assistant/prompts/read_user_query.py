@@ -1,4 +1,4 @@
-from shopping_assistant.catalog import FieldValue, Product, field_values
+from shopping_assistant.products.catalog import FieldValue, Product, field_values
 
 PROMPT = """\
 You read one message from a shopper at NuShop, a clothing store,
@@ -15,7 +15,10 @@ and write down what they asked for.
 - Name the item's category as category in, with one of the categories below.
   Leave it out if the shopper didn't say.
 - If the shopper gives a value without saying which key it belongs to,
-  such as "in 36", leave field empty.
+  such as "in 36", leave field empty, even when one key seems likely.
+  Code tries every key that holds the value.
+- Words about order, such as cheapest, add no constraint:
+  results always come cheapest first.
 - Prices are in rupees: "under 2k" is price lte 2000.
 
 ## Keys and values, by category
@@ -117,8 +120,20 @@ Answer:
     }
   ]
 }
+Wrong, because the shopper didn't say waist:
+{
+  "route": "product",
+  "searches": [
+    {
+      "constraints": [
+        {"field": "category", "operator": "in", "values": ["Trousers"]},
+        {"field": "waist", "operator": "in", "values": [36]}
+      ]
+    }
+  ]
+}
 
-Shopper: a dark red kurta
+Shopper: the cheapest dark red kurta
 Answer:
 {
   "route": "product",
@@ -127,6 +142,19 @@ Answer:
       "constraints": [
         {"field": "category", "operator": "in", "values": ["Kurtas"]},
         {"field": "color", "operator": "in", "values": ["Maroon"]}
+      ]
+    }
+  ]
+}
+Wrong, because cheapest is the order results come in, not a price limit:
+{
+  "route": "product",
+  "searches": [
+    {
+      "constraints": [
+        {"field": "category", "operator": "in", "values": ["Kurtas"]},
+        {"field": "color", "operator": "in", "values": ["Maroon"]},
+        {"field": "price", "operator": "lte", "values": ["average"]}
       ]
     }
   ]
@@ -177,7 +205,11 @@ def build_prompt(products: list[Product]) -> str:
 
     blocks: list[str] = []
     for category in categories:
-        in_category = [product for product in products if product.category == category]
+        in_category: list[Product] = []
+        for product in products:
+            if product.category == category:
+                in_category.append(product)
+
         lines = [category]
         for name, values in field_values(in_category).items():
             if name == "category":
@@ -191,8 +223,22 @@ def build_prompt(products: list[Product]) -> str:
 def describe_values(name: str, values: list[FieldValue]) -> str:
     if name == "size":
         return "a letter size, such as M"
-    if all(isinstance(value, bool) for value in values):
+    if all_true_or_false(values):
         return "true or false"
-    if all(isinstance(value, int) for value in values):
+    if all_numbers(values):
         return "a number"
     return ", ".join(str(value) for value in values)
+
+
+def all_true_or_false(values: list[FieldValue]) -> bool:
+    for value in values:
+        if not isinstance(value, bool):
+            return False
+    return True
+
+
+def all_numbers(values: list[FieldValue]) -> bool:
+    for value in values:
+        if not isinstance(value, int):
+            return False
+    return True

@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from shopping_assistant.catalog import FieldValue
+from shopping_assistant.products.catalog import FieldValue
 
 
 class Constraint(BaseModel):
